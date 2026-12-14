@@ -1697,7 +1697,7 @@ function tabPT(b){
   if(c.pt&&!U.xem)return `<div class="card"><h3 style="margin:0">🪞 Phản tư sau bài học</h3><div class="okmsg">✅ Em đã gửi phản tư Bài ${b.so} cho ${GV}. <b>Mỗi bài chỉ gửi 1 lần</b>, không sửa, không gửi lại.</div>
    <div class="small" style="margin-top:8px">Tự tin: <b>${p.tt||0}★</b><br>1. ${esc(p.hoc||"")}<br>2. ${esc(p.bk||"")}<br>3. ${esc(p.dung||"")}${p.hoi?`<br>4. ${esc(p.hoi)}`:""}${p.ra?`<br>5. ${esc(p.ra.q)}`:""}</div>
    ${c.tem?"":`<div class="small muted" style="margin-top:8px">Em cần đạt từ ${NGUONG}/10 ở Cổng để được đóng tem.</div>`}</div>`;
-  return `<div class="card"><h3 style="margin:0">🪞 Phản tư sau bài học</h3><div class="small muted" style="margin-top:4px">Viết ngắn, thật lòng. Cô đọc để biết cần giảng lại chỗ nào. <b>Không ghi họ tên, số điện thoại.</b></div>
+  return `<div class="card"><h3 style="margin:0">🪞 Phản tư sau bài học</h3><div class="small muted" style="margin-top:4px">Viết ngắn, thật lòng, <b>gõ tiếng Việt có dấu</b>. Mục 1 và 3 ít nhất 6 từ, mục 2 ít nhất 4 từ, mỗi mục một ý riêng. Cô đọc để biết cần giảng lại chỗ nào. <b>Không ghi họ tên, số điện thoại.</b></div>
    <label>Em tự tin với bài này ở mức nào?</label><div id="ptsao">${[1,2,3,4,5].map(i=>`<button class="chip ${i<=(p.tt||0)?"on":""}" data-tt="${i}" style="${i<=(p.tt||0)?"border-color:var(--gold)":""}">${i}★</button>`).join(" ")}</div>
    <label for="pthoc">1. Điều quan trọng nhất em học được</label><textarea id="pthoc" maxlength="300">${esc(p.hoc||"")}</textarea>
    <label for="ptbk">2. Điều em còn băn khoăn, chưa chắc</label><textarea id="ptbk" maxlength="300">${esc(p.bk||"")}</textarea>
@@ -1709,6 +1709,25 @@ function tabPT(b){
    <div class="err" style="font-weight:400;margin-top:10px">⚠️ <b>Mỗi bài chỉ gửi phản tư 1 lần.</b> Em đọc lại kĩ từng mục, sửa cho đúng ý rồi mới bấm gửi; gửi rồi không sửa, không gửi lại được.</div>
    <div id="ptmsg"></div><button class="btn" id="ptluu">📤 Gửi phản tư cho ${GV}</button></div>`;
 }
+// kiểm tra phản tư: đủ ý, chữ tiếng Việt có dấu, không gõ bừa
+const PT_NG="aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ";
+const PT_AM=new RegExp("^(ngh|ng|gh|gi|kh|nh|ph|th|tr|ch|qu|[bcdđghklmnpqrstvx])?["+PT_NG+"]{1,3}(ng|nh|ch|[cmnpt])?$");
+const PT_DAU=/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/;
+function kiemPT(t,minTu,cuThe){
+  t=String(t||"").normalize("NFC").trim();
+  if(/(.)\1{3,}/i.test(t.replace(/[.\-_!?…]/g,"")))return "có chữ cái lặp lại nhiều lần";
+  const tu=t.split(/[^0-9A-Za-zÀ-ỹđĐ]+/).filter(Boolean);
+  const chu=tu.filter(w=>!/\d/.test(w)&&!(w.length>=2&&w===w.toUpperCase()&&!PT_DAU.test(w.toLowerCase())));   // bỏ số, chữ viết tắt (SQL, CSDL)
+  if(tu.length<minTu)return `cần viết ít nhất ${minTu} từ (em mới viết ${tu.length} từ)`;
+  if(!chu.length)return "chưa thấy chữ tiếng Việt";
+  const thuong=chu.map(w=>w.toLowerCase());
+  const dung=thuong.filter(w=>PT_AM.test(w)).length;
+  if(dung/chu.length<0.7)return "có nhiều chữ không đọc được, em gõ lại cho rõ";
+  if(thuong.filter(w=>PT_DAU.test(w)).length/chu.length<0.3)return "em gõ tiếng Việt có dấu nhé";
+  if(new Set(thuong).size/thuong.length<0.5)return "đang lặp một từ nhiều lần";
+  if(cuThe&&/(^|\s)(không|ko|k|chẳng|chả)\s+(biết|có gì|nhớ|hiểu)/i.test(t))return "em viết cụ thể một điều có thật, không ghi “không biết”";
+  return "";
+}
 function ganPT(b){
   if(!$("#ptluu"))return;   // đã gửi phản tư: chỉ xem lại
   const c=cg(b.so);let tt=(c.pt||{}).tt||0;
@@ -1716,7 +1735,11 @@ function ganPT(b){
   $("#ptluu").onclick=()=>{
     const v=i=>$("#"+i).value.trim(),loi=t=>$("#ptmsg").innerHTML=`<div class="err">${t}</div>`;
     if(!tt)return loi("Em chọn số sao tự tin nhé.");
-    if(v("pthoc").length<5||v("ptdung").length<5)return loi("Em viết thêm ở mục 1 và mục 3 nhé.");
+    const kt=[["pthoc","Mục 1",6,1],["ptbk","Mục 2",4,0],["ptdung","Mục 3",6,1]];
+    for(const [id,ten,n,ct] of kt){const l=kiemPT(v(id),n,ct);if(l){$("#"+id).focus();return loi(`${ten}: ${l}.`)}}
+    if(v("pthoi")){const l=kiemPT(v("pthoi"),3,0);if(l){$("#pthoi").focus();return loi(`Mục 4: ${l}. Không có câu hỏi thì em để trống.`)}}
+    const gon=x=>v(x).toLowerCase().replace(/[^0-9a-zà-ỹđ]+/g," ").trim();
+    if(gon("pthoc")===gon("ptdung")||gon("pthoc")===gon("ptbk")||gon("ptbk")===gon("ptdung"))return loi("Mỗi mục cần một ý riêng, em đừng chép giống nhau nhé.");
     const sai=[0,1,2].map(i=>v("ras"+i));let ra=null;
     if(v("raq")&&v("rad")){if(sai.some(z=>!z))return loi("Câu tự ra cần đủ 3 phương án sai nhé.");ra={q:v("raq"),d:v("rad"),s:sai}}
     if(c.pt&&!U.xem)return loi("Em đã gửi phản tư bài này rồi. Mỗi bài chỉ gửi 1 lần.");
