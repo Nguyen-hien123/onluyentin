@@ -342,7 +342,8 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:40vh;backg
 .qb.qua{border-color:#16a34a;background:#dcfce7}.qb.qua .stt{background:#16a34a}
 .qb.dang{border-color:#f59e0b;background:#fef3c7}.qb.dang .stt{background:#d97706}
 .qb.chua{border-color:#94a3b8;background:#e2e8f0}
-.qb.tem{border-color:#2563eb;background:#dbeafe}.qb.tem .stt{background:#2563eb}
+.qb.thieu{border-color:#2563eb;background:#dbeafe}.qb.thieu .stt{background:#2563eb}
+.qb.tem{border-color:#16a34a;background:#bbf7d0;border-width:3px}.qb.tem .stt{background:#15803d}.qb.tem::after{content:"✓";position:absolute;left:-7px;top:-7px;width:20px;height:20px;line-height:20px;text-align:center;border-radius:999px;background:#15803d;color:#fff;font-size:13px;font-weight:800}
 @media print{.thanhxem,.nutdau{display:none}}
 #tenNoi{position:fixed;z-index:99;background:#111033;color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:90vw;pointer-events:none}
 [data-ma]{cursor:help}
@@ -1450,9 +1451,9 @@ const TD_NHOM=[["vao","👤 Đã đăng nhập",r=>!!r],["chua","🚫 Chưa đă
 function coRoi(r){return TD_BAI?+(r&&r.roiB)||0:+(r&&r.roiN)||0}
 function congBai(r){return r&&r.cg?r.cg[TD_BAI]||null:null}   // [cao nhất, có tem, có phản tư] lấy từ Tiến độ (đầy đủ)
 function quaCong(r){if(!r)return false;if(!TD_BAI)return +r.congDat>0;const x=congBai(r);return Math.max(+r.caoB||0,x?+x[0]||0:0)>=NGUONG}
-function coTemBai(r){const x=congBai(r);return !!(x&&x[1])}
+function coTemBai(r){const x=congBai(r);return !!(TD_BAI&&x&&quaCong(r)&&(x[2]||x[1]))}   // tem = Cổng từ 7/10 VÀ có phản tư bài đó, cả hai đều phải có
 function theQB(i,r){
-  const ma=maLop(TD_LOP,i),cl=!r?"chua":TD_BAI&&coTemBai(r)?"tem":quaCong(r)?"qua":"dang",roi=coRoi(r);
+  const ma=maLop(TD_LOP,i),cl=!r?"chua":coTemBai(r)?"tem":quaCong(r)?(TD_BAI?"thieu":"qua"):"dang",roi=coRoi(r);
   return `<div class="qb ${cl}" data-ma="${esc(ma)}"><span class="stt">${i}</span><span class="la" style="${/[♥♦]/.test(quanBai(ma))?"color:#b91c1c":"color:#111827"}">${quanBai(ma)}</span>${roi?`<span class="roi">👀${roi}${!TD_BAI&&+r.roiG?"·"+tgNgan(+r.roiG):""}</span>`:""}</div>`;
 }
 function viewTheoDoi(){
@@ -1471,12 +1472,13 @@ function viewTheoDoi(){
   const tenB=TD_BAI?`Bài ${TD_BAI}`:"bài nào",nhom=[
     ["chua",`🚫 Chưa đăng nhập`,rows.filter(([_,r])=>!r),"Chưa vào app, cô nhắc qua nhóm lớp hoặc trên lớp."],
     ["cong",`🚪 Đã vào nhưng chưa vượt Cổng ${tenB}`,rows.filter(([_,r])=>r&&!quaCong(r)),`Chưa đạt từ ${NGUONG}/10.`],
+    ...(TD_BAI?[["thieu",`🪞 Đạt Cổng ${tenB} nhưng chưa phản tư (chưa có tem)`,rows.filter(([_,r])=>r&&quaCong(r)&&!coTemBai(r)),"Còn thiếu phản tư, viết xong là có tem."]]:[]),
     ["roi",`👀 Rời tab khi đang làm bài`,rows.filter(([_,r])=>coRoi(r)>0).sort((a,c)=>(+(c[1].roiG)||0)-(+(a[1].roiG)||0)),"Số 👀 là số lần rời · tổng thời gian (xếp lâu nhất trước, khi xem mọi bài). Chỉ tính khi trang bị che hẳn từ 2 giây; tin nhắn đến mà em không mở thì không tính. Mở Hỏi AI từ nút trong app không bị tính. App không biết em chuyển sang đâu, khoá màn hình cũng bị tính, nên cô hỏi em trước khi kết luận."]];
   h+=`<div class="sec-t">Cần cô chú ý · lớp ${esc(TD_LOP)}</div>`+nhom.map(n=>`<div class="card"><div class="row" style="align-items:center"><b style="flex:4">${n[1]}: ${n[2].length}${n[0]==="roi"?"":`/${si}`}</b></div><div class="small muted" style="margin:4px 0 8px">${n[3]}</div>
    <div class="luoiqb">${n[2].map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div>
    ${n[2].length&&!GVQL?`<div class="row noprint" style="margin-top:8px"><button class="btn ghost" data-chepn="${n[0]}" style="margin:0;padding:10px;font-size:15px">📋 Chép tin nhắc gửi nhóm lớp</button>${n[0]!=="chua"?`<button class="btn" data-nhac="${n[0]}" style="margin:0;padding:10px;font-size:15px">📣 Nhắc trong app</button>`:""}</div>`:""}</div>`).join("");
   TD_NHOMHT=nhom;
-  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. ${TD_BAI?"Xanh dương: đã có tem bài này (qua Cổng + phản tư) · ":""}Xanh: đã vượt Cổng${TD_BAI?", chưa phản tư":""} · Vàng: đã vào, chưa vượt · Xám: chưa đăng nhập.</div></div>`;
+  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. ${TD_BAI?"<b>Xanh lá có ✓: có tem</b> (Cổng từ "+NGUONG+"/10 và đã phản tư) · Xanh dương: đạt Cổng nhưng chưa phản tư, chưa có tem":"Xanh: đã vượt Cổng ít nhất một bài (chọn một bài để xem tem)"} · Vàng: đã vào, chưa vượt Cổng · Xám: chưa đăng nhập.</div></div>`;
   h+=`<div class="grid2">${TD_NHOM.map(n=>{const a=rows.filter(([_,r])=>n[2](r));return `<button class="tile" data-loc="${n[0]}" style="border:2px solid ${TD_LOC===n[0]?"var(--brand)":"transparent"}"><div class="v">${a.length}<span class="small muted">/${si}</span></div><div class="l">${n[1]}</div></button>`}).join("")}</div>`;
   const loc=TD_LOC?TD_NHOM.find(n=>n[0]===TD_LOC):null;
   if(loc)h+=`<div class="card"><b>${loc[1]} · lớp ${esc(TD_LOP)}</b><div class="luoiqb" style="margin-top:8px">${rows.filter(([_,r])=>loc[2](r)).map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div></div>`;
@@ -1499,7 +1501,7 @@ function bindTheoDoi(){
   const t=$("#tdtai");if(t)t.onclick=()=>{t.disabled=true;t.textContent="⏳ Đang lấy…";
     layTheoDoi().then(ds=>{TD_DS=ds;TD_LUC=new Date().toLocaleString("vi-VN");render()})
      .catch(e=>{t.disabled=false;t.textContent="🔄 Lấy dữ liệu mới từ Google Sheet";$("#tdmsg").innerHTML=`<div class="err">${esc(e.message||"Chưa lấy được.")}</div>`})};
-  const tenViec=k=>({chua:"vào app Chinh phục Tin học 11",cong:`vượt Cổng ${NGUONG}/10${TD_BAI?" Bài "+TD_BAI:""}`,roi:"tập trung làm bài, không rời sang việc khác khi đang làm"}[k]);
+  const tenViec=k=>({chua:"vào app Chinh phục Tin học 11",cong:`vượt Cổng ${NGUONG}/10${TD_BAI?" Bài "+TD_BAI:""}`,roi:"tập trung làm bài, không rời sang việc khác khi đang làm",thieu:`viết phản tư${TD_BAI?" Bài "+TD_BAI:""} (gõ tiếng Việt có dấu, đủ ý) để nhận tem`}[k]);
   document.querySelectorAll("[data-chepn]").forEach(x=>x.onclick=()=>{const k=x.dataset.chepn,n=TD_NHOMHT.find(z=>z[0]===k),ds=n[2].map(([i])=>`${i} (${quanBai(maLop(TD_LOP,i))})`).join(", "),tin=`Lớp ${TD_LOP}: các bạn số ${ds} nhớ ${tenViec(k)} nhé.`;
     (navigator.clipboard?navigator.clipboard.writeText(tin):Promise.reject()).then(()=>toast("Đã chép ✓"),()=>prompt("Cô chép đoạn này:",tin))});
   document.querySelectorAll("[data-nhac]").forEach(x=>x.onclick=()=>{const k=x.dataset.nhac,n=TD_NHOMHT.find(z=>z[0]===k),ds=n[2].map(([i])=>maLop(TD_LOP,i));
