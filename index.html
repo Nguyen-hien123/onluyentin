@@ -342,6 +342,7 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:40vh;backg
 .qb.qua{border-color:#16a34a;background:#dcfce7}.qb.qua .stt{background:#16a34a}
 .qb.dang{border-color:#f59e0b;background:#fef3c7}.qb.dang .stt{background:#d97706}
 .qb.chua{border-color:#94a3b8;background:#e2e8f0}
+.qb.tem{border-color:#2563eb;background:#dbeafe}.qb.tem .stt{background:#2563eb}
 @media print{.thanhxem,.nutdau{display:none}}
 #tenNoi{position:fixed;z-index:99;background:#111033;color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:90vw;pointer-events:none}
 [data-ma]{cursor:help}
@@ -489,7 +490,7 @@ function goiGui(){
   return d;
 }
 function guiNgay(){
-  guiTDCho();guiSKCho();
+  guiTDCho();guiSKCho();guiBu();
   if(U&&U.choKP){khoiPhuc();return Promise.resolve(false)}
   if(!U||U.xem||!coSheet()||!U.canGui)return Promise.resolve(false);
   if(navigator.onLine===false){baoGui("loi");return Promise.resolve(false)}
@@ -501,7 +502,7 @@ function guiNgay(){
 function xacNhan(nguoi,tong){
   setTimeout(()=>{if(U!==nguoi)return;
     taiSo().then(d=>{if(U!==nguoi)return;
-      if(d.td&&+d.td.tong>tong+40&&totalPts(nguoi)<+d.td.tong/2){nguoi.choKP=1;khoiPhuc();return}
+      if(d.td&&+d.td.tong>tong+20){nguoi.choKP=1;khoiPhuc();return}   // sổ của cô giữ điểm cao hơn (máy cũ, máy mới): lấy tiến độ trên sổ về, khớp luật chặn điểm giảm của Apps Script
       if(d.td&&+d.td.tong>=tong){nguoi.toiCo=Date.now();ghiMay();baoGui("toi",nguoi.toiCo);if(!VIEW&&(TAB==="toi"||TAB==="diem"))render()}
       else{nguoi.canGui=1;ghiMay();baoGui("loi")}
     }).catch(()=>{if(U===nguoi){nguoi.canGui=1;ghiMay();baoGui("loi")}})},1500);
@@ -539,7 +540,7 @@ function khoiPhuc(){
 }
 
 /* mở khoá */
-// mỗi bài chỉ mở khi cô gửi mã bài đó (hoặc mã chặng, mã mở tất cả); bài em đã học từ trước vẫn giữ nguyên
+// mỗi bài chỉ mở khi cô gửi mã bài đó (hoặc mã chặng, mã mở tất cả); bài em đã học từ trước vẫn giữ nguyên. Mã Cổng 4 số cũ vẫn nhận (máy học sinh cũ), cô không cần phát nữa
 function moBai(so){return !!(U.mo["b"+so]||Object.keys(U.lp[so]||{}).length||((U.cong||{})[so]||{}).luot)}
 function chuongOpen(g,idx){
   if(U.xem)return true;
@@ -1067,7 +1068,7 @@ function reportCode(){
 function viewToi(){
   return `<div class="card"><div class="lvl"><div class="ic">👤</div><div><b>${esc(U.code)}</b><div class="small muted">Tin ${U.g} · ${totalPts()} điểm thưởng</div></div></div></div>
   <div class="card"><h3 style="margin:0 0 6px">📤 Gửi tiến độ cho cô</h3><div class="small muted">Bấm sao chép rồi dán vào tin nhắn gửi ${GV} khi cô yêu cầu.</div>
-   <div class="code" id="bc" style="word-break:break-all">${reportCode()}</div><button class="btn" id="copybc">Sao chép mã báo cáo</button></div>
+   <div class="code" id="bc" style="word-break:break-all">${reportCode()}</div><button class="btn" id="copybc">Sao chép phiếu báo cáo</button></div>
   <div class="card"><h3 style="margin:0 0 6px">🔓 Nhập mã mở khoá</h3><div class="small muted">Cô sẽ đọc mã khi lớp đã học xong bài hoặc chặng trên lớp.</div>
    <input id="mamo" type="text" placeholder="VD: 3KX9P" autocapitalize="characters" style="margin-top:8px"><div id="momsg"></div><button class="btn ghost" id="nhapmo">Mở khoá</button></div>
   ${theCai(true)}
@@ -1125,7 +1126,7 @@ function bindGVLogin(){
 }
 function viewGV(){
   if(!GVOK){VIEW="gv";return viewGVLogin()}
-  const tabs=GVQL?[["td","📋 Theo dõi"],["ptl","🎯 Phân tích lớp"],["thu","📥 Thu bài"],["fid","🔐 Đăng nhập nhanh"],["tv","📘 Từ vựng, ngữ pháp"]]:[["td","📋 Theo dõi"],["ptl","🎯 Phân tích lớp"],["kt","🧭 Khởi động, KTDH"],["mg","🧩 Mảnh ghép, bể cá"],["gviec","📣 Giao việc"],["thu","📥 Thu bài"],["dh","⏰ Đồng hồ"],["tru","⚠️ Trừ điểm"],["pin","🔑 Phát PIN"],["mo","🔓 Mã mở khoá"],["fid","🔐 Đăng nhập nhanh"],["so","☁️ Sổ điểm"],["bc","📊 Mã báo cáo"],["xem","👀 Xem thử"],["tv","📘 Từ vựng, ngữ pháp"]];
+  const tabs=GVQL?[["td","📋 Theo dõi"],["ptl","🎯 Phân tích lớp"],["thu","📥 Thu bài"],["fid","🔐 Đăng nhập nhanh"],["tv","📘 Từ vựng, ngữ pháp"]]:[["td","📋 Theo dõi"],["ptl","🎯 Phân tích lớp"],["kt","🧭 Khởi động, KTDH"],["mg","🧩 Mảnh ghép, bể cá"],["gviec","📣 Giao việc"],["thu","📥 Thu bài"],["dh","⏰ Đồng hồ"],["tru","⚠️ Trừ điểm"],["pin","🔑 Phát PIN"],["mo","🔓 Mã mở khoá"],["fid","🔐 Đăng nhập nhanh"],["so","☁️ Sổ điểm"],["bc","📊 Phiếu báo cáo"],["xem","👀 Xem thử"],["tv","📘 Từ vựng, ngữ pháp"]];
   let b="";
   if(GVTAB==="pin")b=`<div class="card noprint"><div class="row"><div><label for="glop">Lớp</label><input id="glop" type="text" placeholder="11A3" value="${esc(GV_LOP||"")}"></div><div><label for="gsi">Sĩ số</label><input id="gsi" type="tel" inputmode="numeric" value="${GV_SI||40}"></div></div><button class="btn" id="gpin">Tạo phiếu PIN</button><button class="btn gold" id="gpinx">⬇️ Tải Excel: mã, mật khẩu, quân bài (${Object.keys(LOP_CO).sort().join(", ")})</button><div class="small muted" style="margin-top:6px">🔒 Tệp có mật khẩu của học sinh: cô giữ riêng, không gửi lên nhóm lớp.</div></div><div id="pinout">${GV_LOP?pinSlips():""}</div>`;
   if(GVTAB==="mo")b=moTable();
@@ -1142,7 +1143,7 @@ function viewGV(){
   if(GVTAB==="so")b=`<div class="card">${coSheet()?`<div class="small muted">Link sổ điểm Google Sheet đã gắn vào app:</div><div class="code" style="word-break:break-all">${esc(SHEET)}</div><label for="solop">Lớp</label><select id="solop">${lopGV().map(l=>`<option ${l===GV_SOLOP?"selected":""}>${esc(l)}</option>`).join("")}</select><button class="btn" id="sogv">☁️ Lấy học sinh lớp này từ Google Sheet</button>`:`<div class="err">App chưa gắn link sổ điểm. Cô làm theo tệp “Huong dan so diem Google Sheet”, rồi chạy “DAT LINK GOOGLE SHEET.bat”.</div>`}<div id="somsg"></div></div><div id="soout">${GV_SO}</div>
    <div class="card small"><b>Cô làm trên Google Sheet</b><br>• Trang <b>Điểm</b>: cột A là mã HS (VD 11A3-05), các cột sau cô tự đặt tên (TX1, Giữa kỳ, Nhận xét…). Học sinh xem ở mục 📊 Điểm, cần đúng mã + PIN.<br>• Menu <b>Ôn luyện Tin → 🏅 Lập vinh danh</b>: Sheet chọn tối đa 3 em mỗi lớp cho 3 danh hiệu (Ngôi sao ôn luyện, Nhà chinh phục, Thủ khoa luyện đề). Cô gõ <b>x</b> ở cột “Công bố” thì học sinh mới thấy và tải giấy chứng nhận.<br>• Không ghi họ tên học sinh lên Sheet.</div>
    <div class="card"><b>Xem thử giấy chứng nhận</b><div class="small muted">Dữ liệu mẫu, không lưu.</div>${Object.keys(NHOM_CN).filter(k=>k!=="khac").map((k,i)=>`<button class="btn ghost" data-cnmau="${i}">${esc(k)}</button>`).join("")}</div>`;
-  if(GVTAB==="bc")b=`<div class="card"><div class="small muted">Dán các mã báo cáo học sinh gửi (mỗi mã một dòng, dán lẫn chữ khác cũng được).</div><textarea id="bcin" placeholder="BC~11A3-05~...">${esc(GV_BC||"")}</textarea><button class="btn" id="bcgo">Đọc báo cáo</button></div><div id="bcout"></div>`;
+  if(GVTAB==="bc")b=`<div class="card"><div class="small muted">Dán các phiếu báo cáo học sinh gửi (mỗi phiếu một dòng, dán lẫn chữ khác cũng được).</div><textarea id="bcin" placeholder="BC~11A3-05~...">${esc(GV_BC||"")}</textarea><button class="btn" id="bcgo">Đọc báo cáo</button></div><div id="bcout"></div>`;
   if(GVTAB==="xem")b=`<div class="card"><div class="small muted">Mở app như học sinh với <b>mọi bài đã mở khoá</b> để cô duyệt nội dung, câu hỏi. Tiến độ xem thử lưu riêng, không lẫn với học sinh.</div><button class="btn ghost" data-xem="11">Xem thử Tin 11</button><div class="small muted" style="margin-top:6px">Cô làm bài như học sinh: điểm, tem, gói đặc biệt, thách đấu, sổ câu sai được <b>tích luỹ trên máy này</b> (${(u=>u?totalPts(u)+" ⭐ đang có":"chưa có tiến độ")(MEM.users["GV-XEM-11"])}). Không gửi lên Google Sheet, không vào xếp hạng của lớp.</div>${MEM.users["GV-XEM-11"]?`<button class="btn ghost" id="xemxoa">🧹 Xoá tiến độ thử, làm lại từ đầu</button>`:""}</div>
    <div class="card small"><b>Thống kê ngân hàng câu hỏi Tin 11</b><br>${(bs=>`${bs.length} bài · ${bs.reduce((s,b)=>s+(b.td||[]).length,0)} câu Cổng, Thách đấu (50 câu mỗi bài) · ${bs.filter(b=>b.db).length} gói đặc biệt (12 câu mỗi gói, lấy từ ngân hàng trên) · ${bs.reduce((s,b)=>s+b.mcq.length,0)} câu Luyện tập · ${bs.reduce((s,b)=>s+b.tf.length,0)} câu Đúng/Sai · ${bs.reduce((s,b)=>s+b.the.length,0)} thẻ nhớ`)(DATA["11"].bai)}</div>`;
   if(!GV_SOLOP)GV_SOLOP=lopGV()[0]||"";
@@ -1163,12 +1164,14 @@ function pinSlips(){
   return h+`</div><div class="small muted" style="margin-top:8px">Cắt phiếu theo số thứ tự trong danh sách lớp, phát cho từng em. Mã HS = Lớp-STT (VD ${esc(lop)}-05).</div></div>`;
 }
 function moTable(){
-  let h=`<div class="card small muted">Mọi bài đều khoá. Học tới bài nào, cô gửi <b>mã mở bài</b> đó (đọc trên lớp hoặc tab 📣 Giao việc); học sinh chạm vào bài khoá trên Lộ trình rồi nhập mã, mở luôn cả Cổng của bài. Mã chặng mở mọi bài trong chặng, mã tất cả mở cả khối.</div>`;
+  let h=`<div class="card small muted">Mọi bài đều khoá. Học tới bài nào, cô gửi <b>mã mở bài</b> đó (đọc trên lớp hoặc tab 📣 Giao việc). Học sinh chạm vào bài khoá trên Lộ trình rồi nhập mã: <b>một mã mở cả bài lẫn Cổng</b>. Học sinh chỉ cần nhớ PIN của mình và mã mở bài.</div>`;
   ["11"].forEach(g=>{
-    h+=`<div class="card"><h3 style="margin:0 0 6px">Tin ${g}</h3><div class="small">Mở <b>tất cả</b> các chặng: <span class="pill">${maMoKhoi(g)}</span></div><table><tr><th>Chặng / bài</th><th>Mã mở bài (mở cả Cổng)</th><th>Mã chỉ mở Cổng</th></tr>`;
-    chuongs(g).forEach((c,i)=>{h+=`<tr><td><b>Chặng ${i+1}. ${esc(c.ten)}</b></td><td><span class="pill">${maMoChuong(g,c.cd)}</span></td><td></td></tr>`;
-      c.bai.forEach(b=>{h+=`<tr><td style="padding-left:14px">Bài ${b.so}. ${esc(b.ten)}</td><td><span class="pill">${maMoBai(g,b.so)}</span></td><td><span class="pill">${maCong(b.so)}</span></td></tr>`})});
-    h+=`</table></div>`});
+    h+=`<div class="card"><h3 style="margin:0 0 6px">Tin ${g}</h3><table><tr><th>Bài</th><th>Mã mở bài (mở cả Cổng)</th></tr>`;
+    chuongs(g).forEach((c,i)=>{h+=`<tr><td colspan="2"><b>Chặng ${i+1}. ${esc(c.ten)}</b></td></tr>`;
+      c.bai.forEach(b=>{h+=`<tr><td style="padding-left:14px">Bài ${b.so}. ${esc(b.ten)}</td><td><span class="pill">${maMoBai(g,b.so)}</span></td></tr>`})});
+    h+=`</table><details style="margin-top:10px"><summary class="small">Mã dự phòng (ít dùng): mở nhiều bài một lúc</summary><div class="small muted" style="margin:6px 0">Chỉ dùng khi cần mở cả chặng hoặc cả khối, VD học sinh chuyển lớp, ôn thi. Mở bằng mã này thì Cổng các bài cũng mở theo.</div><table><tr><th>Mở</th><th>Mã</th></tr><tr><td><b>Tất cả</b> các chặng</td><td><span class="pill">${maMoKhoi(g)}</span></td></tr>`;
+    chuongs(g).forEach((c,i)=>{h+=`<tr><td>Chặng ${i+1}. ${esc(c.ten)}</td><td><span class="pill">${maMoChuong(g,c.cd)}</span></td></tr>`});
+    h+=`</table></details></div>`});
   return h+`<button class="btn ghost noprint" onclick="print()">🖨️ In bảng mã</button>`;
 }
 function readReports(txt){
@@ -1180,7 +1183,7 @@ function readReports(txt){
   rows.sort((a,b)=>a.code.localeCompare(b.code,"vi",{numeric:true}));return rows;
 }
 function bcTable(rows){
-  if(!rows.length)return `<div class="err">Không tìm thấy mã báo cáo nào.</div>`;
+  if(!rows.length)return `<div class="err">Không tìm thấy phiếu báo cáo nào.</div>`;
   let h=`<div class="card" style="overflow-x:auto"><table><tr><th>Mã HS</th><th>Điểm thưởng</th><th>Bài ★★+</th><th>Sao</th><th>Chặng vượt</th><th>Đề KT</th><th>Ngày</th></tr>`;
   rows.forEach(r=>{const st=r.st.split("").map(Number);h+=`<tr><td><b>${esc(r.code)}</b>${r.ok?"":" ⚠️"}</td><td>${r.pts}</td><td>${st.filter(x=>x>=2).length}/${st.length}</td><td>${st.reduce((a,b)=>a+b,0)}</td><td>${r.bo.split("").filter(x=>x==="1").length}/${r.bo.length}</td><td>${String(r.chuan).replace(".",",")}</td><td>${esc(r.day)}</td></tr>`});
   h+=`</table><div class="small muted" style="margin-top:8px">⚠️ = mã bị sửa tay, không khớp. Điểm thưởng là điểm ôn tập, không dùng thay điểm kiểm tra.</div><button class="btn ghost" id="csv">⬇️ Tải bảng (CSV mở bằng Excel)</button></div>`;
@@ -1445,9 +1448,11 @@ const LOP_CO={"11A3": 45, "11A4": 54};
 let TD_LOP="",TD_DS=null,TD_LOC="",TD_LUC="",TD_BAI=0,TD_NHOMHT=[];
 const TD_NHOM=[["vao","👤 Đã đăng nhập",r=>!!r],["chua","🚫 Chưa đăng nhập",r=>!r],["lam","✏️ Đã làm bài",r=>!!r&&(+r.bai2>0||+r.tong>0)],["tem","🛂 Có tem hộ chiếu",r=>!!r&&+r.tem>0],["pt","🪞 Đã phản tư",r=>!!r&&+r.ptN>0],["db","🌸 Xong gói đặc biệt",r=>!!r&&+r.dbX>0],["san","⚔️ Đã lên sàn",r=>!!r&&+r.san>0],["nhan","🤝 Đã nhận lời",r=>!!r&&+r.nhan>0]];
 function coRoi(r){return TD_BAI?+(r&&r.roiB)||0:+(r&&r.roiN)||0}
-function quaCong(r){return !!r&&(TD_BAI?+r.caoB>=NGUONG:+r.congDat>0)}
+function congBai(r){return r&&r.cg?r.cg[TD_BAI]||null:null}   // [cao nhất, có tem, có phản tư] lấy từ Tiến độ (đầy đủ)
+function quaCong(r){if(!r)return false;if(!TD_BAI)return +r.congDat>0;const x=congBai(r);return Math.max(+r.caoB||0,x?+x[0]||0:0)>=NGUONG}
+function coTemBai(r){const x=congBai(r);return !!(x&&x[1])}
 function theQB(i,r){
-  const ma=maLop(TD_LOP,i),cl=!r?"chua":quaCong(r)?"qua":"dang",roi=coRoi(r);
+  const ma=maLop(TD_LOP,i),cl=!r?"chua":TD_BAI&&coTemBai(r)?"tem":quaCong(r)?"qua":"dang",roi=coRoi(r);
   return `<div class="qb ${cl}" data-ma="${esc(ma)}"><span class="stt">${i}</span><span class="la" style="${/[♥♦]/.test(quanBai(ma))?"color:#b91c1c":"color:#111827"}">${quanBai(ma)}</span>${roi?`<span class="roi">👀${roi}${!TD_BAI&&+r.roiG?"·"+tgNgan(+r.roiG):""}</span>`:""}</div>`;
 }
 function viewTheoDoi(){
@@ -1471,7 +1476,7 @@ function viewTheoDoi(){
    <div class="luoiqb">${n[2].map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div>
    ${n[2].length&&!GVQL?`<div class="row noprint" style="margin-top:8px"><button class="btn ghost" data-chepn="${n[0]}" style="margin:0;padding:10px;font-size:15px">📋 Chép tin nhắc gửi nhóm lớp</button>${n[0]!=="chua"?`<button class="btn" data-nhac="${n[0]}" style="margin:0;padding:10px;font-size:15px">📣 Nhắc trong app</button>`:""}</div>`:""}</div>`).join("");
   TD_NHOMHT=nhom;
-  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. Xanh: đã vượt Cổng · Vàng: đã vào, chưa vượt · Xám: chưa đăng nhập.</div></div>`;
+  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. ${TD_BAI?"Xanh dương: đã có tem bài này (qua Cổng + phản tư) · ":""}Xanh: đã vượt Cổng${TD_BAI?", chưa phản tư":""} · Vàng: đã vào, chưa vượt · Xám: chưa đăng nhập.</div></div>`;
   h+=`<div class="grid2">${TD_NHOM.map(n=>{const a=rows.filter(([_,r])=>n[2](r));return `<button class="tile" data-loc="${n[0]}" style="border:2px solid ${TD_LOC===n[0]?"var(--brand)":"transparent"}"><div class="v">${a.length}<span class="small muted">/${si}</span></div><div class="l">${n[1]}</div></button>`}).join("")}</div>`;
   const loc=TD_LOC?TD_NHOM.find(n=>n[0]===TD_LOC):null;
   if(loc)h+=`<div class="card"><b>${loc[1]} · lớp ${esc(TD_LOP)}</b><div class="luoiqb" style="margin-top:8px">${rows.filter(([_,r])=>loc[2](r)).map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div></div>`;
@@ -1522,17 +1527,48 @@ function guiSK(kieu,so,v){
   d.ck=(h32(BIMAT+"|sk|"+[d.ma,kieu,so,d.t].join("|"))%1679616).toString(36);
   (U.skCho=U.skCho||[]).push(d);ghiMay();guiSKCho();
 }
+// chỉ xoá khỏi máy khi Sheet trả lời đã nhận ("ok"; "trung" = đã có từ trước; "sai…" = không bao giờ nhận được).
+// Sheet bận, mất mạng, đóng app giữa chừng → giữ lại, tự gửi lại sau (giãn dần 15 giây → 10 phút, lệch ngẫu nhiên để cả lớp không gửi cùng lúc)
 function guiSKCho(){
   if(!U||!coSheet()||!(U.skCho||[]).length||navigator.onLine===false)return;
-  const nguoi=U;
-  nguoi.skCho.slice().forEach(d=>{if(d.dang)return;d.dang=1;fetch(SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)})
-    .then(()=>{nguoi.skCho=(nguoi.skCho||[]).filter(x=>x.t!==d.t);ghiMay()},()=>{d.dang=0})});
+  const nguoi=U,bay=Date.now();
+  nguoi.skCho.slice().forEach(d=>{
+    if(d.dang&&bay-d.dang<60000)return;if(d.sau&&bay<d.sau)return;d.dang=bay;
+    const goi=Object.assign({},d);delete goi.dang;delete goi.sau;delete goi.lan;
+    fetch(SHEET,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(goi)})
+      .then(r=>r.text()).then(t=>{t=String(t||"").trim();
+        if(/^(ok|trung|sai)/.test(t)){nguoi.skCho=(nguoi.skCho||[]).filter(x=>x.t!==d.t);if(d.loai==="bu")buXong(nguoi,d,/^(ok|trung)/.test(t))}
+        else hoanSK(d);
+        ghiMay()})
+      .catch(()=>{hoanSK(d);ghiMay()});
+  });
 }
+function hoanSK(d){d.dang=0;d.lan=(d.lan||0)+1;d.sau=Date.now()+Math.min(600000,15000*Math.pow(2,d.lan-1))+Math.floor(Math.random()*8000)}
+setInterval(()=>{if(U&&!document.hidden)guiSKCho()},30000+Math.floor(Math.random()*10000));
+window.addEventListener("online",()=>guiSKCho());
+// gửi bù: kết quả Cổng và phản tư từng bài đang lưu trên máy em (bản cũ có thể đã làm rơi khi cả lớp nộp cùng lúc).
+// Mỗi bài gửi 1 lần cho tới khi Sheet nhận; Sheet tự bỏ qua lượt Cổng, phản tư đã có.
+function guiBu(){
+  if(!U||U.xem||!coSheet()||U.choKP)return;
+  const C=U.cong||{},dangCho={};(U.skCho||[]).forEach(d=>{if(d.loai==="bu")dangCho[d.so]=1});
+  let co=0;
+  Object.keys(C).forEach(so=>{const c=C[so];if(c.buXong||dangCho[+so]||!(c.luot>0||c.pt)||(c.buSai&&Date.now()-c.buSai<864e5))return;
+    const b=baiOf(U.g,+so)||{},p=c.pt||{},ra=p.ra||null;
+    const d={loai:"bu",ma:U.code,so:+so,t:Date.now()+co*1000+Math.floor(Math.random()*999),ten:b.ten||"",luot:c.luot||0,cao:c.cao||0,dau:c.dau==null?"":c.dau,lich:Array.isArray(c.lich)?c.lich:[],
+      pt:c.pt?[p.tt||0,p.hoc||"",p.bk||"",p.dung||"",p.hoi||"",ra?ra.q||"":"",ra?ra.d||"":"",ra&&Array.isArray(ra.s)?ra.s.join(" | "):""]:null};
+    d.ck=(h32(BIMAT+"|bu|"+[d.ma,d.so,d.t].join("|"))%1679616).toString(36);
+    (U.skCho=U.skCho||[]).push(d);co++;
+  });
+  if(co){ghiMay();guiSKCho()}
+}
+function buXong(nguoi,d,nhan){const c=(nguoi.cong||{})[d.so];if(!c)return;if(nhan)c.buXong=1;else c.buSai=Date.now()}   // Sheet chưa có bản Apps Script mới: 1 ngày sau mới thử lại
 
 /* ── tab Cổng trong bài */
+// gộp mã: bài đã mở (bằng mã bài, mã chặng hay mã cả khối) thì Cổng mở luôn, không cần mã riêng
+function congMo(so){if(U.xem||cg(so).moC||U.mo["all"]||moBai(so))return true;const c=chuongs(U.g).find(c=>c.bai.some(x=>x.so===so));return !!(c&&U.mo["cd"+c.cd])}
 function tabCong(b){
   const c=cg(b.so);
-  if(!U.xem&&!c.moC)return `<div class="card"><h3 style="margin:0">🚪 Cổng ${NGUONG}/10 · Bài ${b.so}</h3><div class="small muted" style="margin-top:4px">Cô đọc mã mở Cổng trên lớp hoặc gửi trong tin nhắn giao việc. Em nhập một lần, sau đó luyện lại bao nhiêu lượt cũng được.</div>
+  if(!congMo(b.so))return `<div class="card"><h3 style="margin:0">🚪 Cổng ${NGUONG}/10 · Bài ${b.so}</h3><div class="small muted" style="margin-top:4px">Em nhập <b>mã mở bài</b> cô gửi: một mã mở cả bài lẫn Cổng. Nhập một lần, sau đó luyện lại bao nhiêu lượt cũng được.</div>
    <input id="cgma" type="text" maxlength="6" autocapitalize="characters" placeholder="Mã cô gửi" style="margin-top:8px"><div id="cgmsg"></div><button class="btn" id="cgmo">Mở Cổng</button></div>`;
   return `<div class="card"><h3 style="margin:0">🚪 Cổng ${NGUONG}/10 · Bài ${b.so}</h3>
    <div class="small muted" style="margin-top:4px">10 câu lấy từ ngân hàng ${b.td.length} câu của bài: ${CO_CONG.NB} Biết · ${CO_CONG.TH} Hiểu · ${CO_CONG.VD} Vận dụng · ${CO_CONG.VDC} Vận dụng cao. Mỗi lượt là một đề mới. Đạt từ ${NGUONG}/10 và viết phản tư thì được đóng tem hộ chiếu (+${XP_C.tem} ⭐).</div>
@@ -3065,6 +3101,7 @@ if(vaoGV)VIEW="gv";
 if(U&&!U.xem&&canXacNhan())VIEW={t:"xn"};   // máy còn nhớ tài khoản: thẻ mới hoặc quá 30 phút thì hỏi lại "Đúng là em không?"
 render();
 if(U&&U.canGui){baoGui("cho");setTimeout(guiNgay,1500)}
+setTimeout(()=>{guiSKCho();guiBu()},4000+Math.floor(Math.random()*20000));   // gửi lại kết quả còn chờ + gửi bù (lệch ngẫu nhiên để cả lớp không dồn cùng lúc)
 // lấy sổ điểm nền (để hiện phiếu khảo sát, vinh danh mới) — tối đa 1 lần/giờ; quay lại app sau khi làm phiếu thì kiểm lại
 function soNen(ep){if(!U||U.xem||!coSheet()||navigator.onLine===false)return;if(!ep&&U.so&&Date.now()-U.so.t<3600e3)return;taiSo().then(()=>{if(!VIEW)render()}).catch(()=>{})}
 setTimeout(()=>soNen(),2500);
