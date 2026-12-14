@@ -2752,12 +2752,12 @@ const ghiDD=()=>{try{localStorage.setItem(KEY+"_dd",JSON.stringify(DD))}catch(e)
 const ngayVN=t=>new Date((t||Date.now())+7*36e5).toISOString().slice(0,10);
 // STT vắng (cả có phép) của lớp trong ngày, dùng chung cho Thu bài, Trừ điểm, Mảnh ghép
 function vangHom(lop,ngay){const x=DD[lop+"|"+(ngay||ngayVN())];return x?[...x.vang,...x.phep].sort((a,b)=>a-b):[]}
-let BUOI={ngay:"",tu:"07:00",den:"17:30",d:null,lop:"",bai:0,tl:0,dd:null,doi:0,ddLuc:""};
+let BUOI={ngay:"",tu:"07:00",den:"17:30",d:null,lop:"",bai:0,tl:0,dd:null,doi:0,ddLuc:"",pham:"all"};   // pham: "all" = tính toàn bộ (mặc định), "giao" = chỉ từ lúc giao đến hạn
 const buoiHien=()=>!!(BUOI.d&&BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI&&!BUOI.tl);
 function theBuoiChon(){
-  const cua=BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI&&BUOI.d,kh=cua?(BUOI.coGiao?`Tính từ lúc cô giao <b>${gioNgan(BUOI.tuMs)}</b> đến ${BUOI.hanMs&&BUOI.hanMs<=BUOI.denMs?`hạn <b>${gioNgan(BUOI.hanMs)}</b>`:`<b>bây giờ</b>${BUOI.hanMs?` (hạn ${gioNgan(BUOI.hanMs)})`:""}`}: làm ở lớp hay ở nhà trong khoảng này đều được tính.`:`⚠️ Bài ${TD_BAI} chưa giao qua <b>📲 Gửi giao việc vào app</b> (tab 📣 Giao việc) nên đang tính mọi lúc. Giao qua app thì lần sau app tự tính từ lúc giao đến hạn.`):"📡 Đang lấy kết quả của lần giao bài này…";
-  return `<div class="card noprint" style="border:2px solid #0d9488;margin-top:10px"><b>📅 Lần giao Bài ${TD_BAI} · lớp ${esc(TD_LOP)}</b><div class="small" style="margin:4px 0">${kh}</div><div class="small muted">Em không làm bài trong khoảng này thì ô để trống, không hiện kết quả của lần trước.</div>
-   <button class="btn ghost" id="blay">🔄 Cập nhật</button>${buoiHien()?`<button class="btn ghost" id="btl">📊 Xem tích luỹ mọi buổi</button>`:BUOI.d&&BUOI.tl&&BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI?`<button class="btn ghost" id="bve">📅 Quay lại buổi ${esc(BUOI.ngay)}</button>`:""}<div id="bmsg"></div></div>`;
+  const cua=BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI&&BUOI.d,kh=cua?(BUOI.pham==="all"?`Đang tính <b>toàn bộ</b>: mọi lần em làm Bài ${TD_BAI}, trước hay sau khi cô giao, ở lớp hay ở nhà, đến <b>${gioNgan(BUOI.denMs)}</b>.`:BUOI.coGiao?`Chỉ tính từ lúc cô giao <b>${gioNgan(BUOI.tuMs)}</b> đến ${BUOI.hanMs&&BUOI.hanMs<=BUOI.denMs?`hạn <b>${gioNgan(BUOI.hanMs)}</b>`:`<b>bây giờ</b>${BUOI.hanMs?` (hạn ${gioNgan(BUOI.hanMs)})`:""}`}: làm ở lớp hay ở nhà trong khoảng này đều được tính.`:`⚠️ Bài ${TD_BAI} chưa giao qua <b>📲 Gửi giao việc vào app</b> (tab 📣 Giao việc) nên đang tính mọi lúc. Giao qua app thì lần sau app tự tính từ lúc giao đến hạn.`):"📡 Đang lấy kết quả của lần giao bài này…";
+  return `<div class="card noprint" style="border:2px solid #0d9488;margin-top:10px"><b>📅 Lần giao Bài ${TD_BAI} · lớp ${esc(TD_LOP)}</b><div class="small" style="margin:4px 0">${kh}</div>${BUOI.pham==="all"?"":`<div class="small muted">Em không làm bài trong khoảng này thì ô để trống, không hiện kết quả của lần trước.</div>`}
+   <button class="btn ghost" id="blay">🔄 Cập nhật</button><button class="btn ghost" id="bpham">${BUOI.pham==="all"?"⏱️ Chỉ tính lần giao bài (từ lúc giao đến hạn)":"📚 Tính toàn bộ (cả trước, sau khi giao)"}</button>${buoiHien()?`<button class="btn ghost" id="btl">📊 Xem tích luỹ mọi buổi</button>`:BUOI.d&&BUOI.tl&&BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI?`<button class="btn ghost" id="bve">📅 Quay lại buổi ${esc(BUOI.ngay)}</button>`:""}<div id="bmsg"></div></div>`;
 }
 function ddCua(i){const x=BUOI.dd||{vang:[],phep:[]};return x.vang.includes(i)?"vang":x.phep.includes(i)?"phep":"co"}
 function veBuoi(){
@@ -2787,11 +2787,12 @@ let BUOI_DANG="";
 function layBuoi(){
   if(!coSheet()||!TD_BAI||!TD_LOP)return;const lop=TD_LOP,bai=TD_BAI,khoa=lop+"|"+bai;BUOI_DANG=khoa;
   const t=$("#blay");if(t){t.disabled=true;t.textContent="⏳ Đang lấy…"}
-  fetch(SHEET+"?a=buoi&gv="+encodeURIComponent(GVPIN)+"&lop="+encodeURIComponent(lop)+"&bai="+bai).then(r=>r.json()).then(d=>{
+  const tatCa=BUOI.pham==="all";
+  fetch(SHEET+"?a=buoi&gv="+encodeURIComponent(GVPIN)+"&lop="+encodeURIComponent(lop)+"&bai="+bai+(tatCa?"&tu=1&den="+Date.now()+"&ngay="+ngayVN():"")).then(r=>r.json()).then(d=>{
     if(BUOI_DANG!==khoa)return;BUOI_DANG="";
     if(!d.ok)throw new Error(d.loi||"Chưa lấy được");if(!d.hs||!("tu" in d))throw new Error("Cô dán Apps Script bản mới (Phiên bản mới) rồi bấm Cập nhật");
     const ng=d.ngay||ngayVN();BUOI.ngay=ng;BUOI.tuMs=d.tu;BUOI.denMs=d.den;BUOI.hanMs=d.han;BUOI.coGiao=d.coGiao;
-    BUOI.tu=d.tu?new Date(d.tu).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hour12:false})+" "+new Date(d.tu).toLocaleDateString("vi-VN"):"đầu năm";BUOI.den=new Date(d.den).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hour12:false})+" "+new Date(d.den).toLocaleDateString("vi-VN");
+    BUOI.tu=d.tu>1?new Date(d.tu).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hour12:false})+" "+new Date(d.tu).toLocaleDateString("vi-VN"):"đầu năm";BUOI.den=new Date(d.den).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hour12:false})+" "+new Date(d.den).toLocaleDateString("vi-VN");
     if(TD_LOP!==lop||TD_BAI!==bai)return;
     BUOI.d=d.hs;BUOI.ng=d.ngoai||{};BUOI.lop=lop;BUOI.bai=bai;BUOI.tl=0;BUOI.doi=0;
     const k=TD_LOP+"|"+ng;BUOI.dd=d.dd?{vang:d.dd.vang,phep:d.dd.phep}:(DD[k]?{vang:DD[k].vang.slice(),phep:DD[k].phep.slice()}:{vang:[],phep:[]});BUOI.ddLuc=d.dd?d.dd.luc:"";
@@ -2800,6 +2801,7 @@ function layBuoi(){
 }
 function bindBuoi(){
   const t=$("#blay");if(!t)return;t.onclick=layBuoi;
+  const ph=$("#bpham");if(ph)ph.onclick=()=>{BUOI.pham=BUOI.pham==="all"?"giao":"all";BUOI.d=null;render()};   // render xong tự lấy lại
   if(!(BUOI.lop===TD_LOP&&BUOI.bai===TD_BAI&&BUOI.d)&&BUOI_DANG!==TD_LOP+"|"+TD_BAI)layBuoi();   // chọn lớp, bài xong là tự lấy
   const tl=$("#btl");if(tl)tl.onclick=()=>{BUOI.tl=1;render()};const ve=$("#bve");if(ve)ve.onclick=()=>{BUOI.tl=0;render()};
   if(!buoiHien())return;
