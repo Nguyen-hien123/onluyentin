@@ -419,6 +419,21 @@ function pinOf(code){return String(h32(BIMAT+"|pin|"+code)%9000+1000)}
 function maMoChuong(g,cd){return (h32(BIMAT+"|cd|"+g+"|"+cd)%60466176).toString(36).toUpperCase().padStart(5,"0")}
 function maMoBai(g,so){return (h32(BIMAT+"|bai|"+g+"|"+so)%60466176).toString(36).toUpperCase().padStart(5,"0")}
 function maMoKhoi(g){return (h32(BIMAT+"|all|"+g)%60466176).toString(36).toUpperCase().padStart(5,"0")}
+function maPhuLuc(g,n){return (h32(BIMAT+"|pl|"+g+"|"+n)%60466176).toString(36).toUpperCase().padStart(5,"0")}
+/* Phụ lục: tài liệu thêm sau chặng 7, mỗi phụ lục mở bằng mã riêng cô cấp (mã mở tất cả cũng mở) */
+const PHU_LUC=[{n:1,ten:"Sách lật: giải đáp băn khoăn Bài 9–12",mota:"8 truyện tranh trả lời điều các em còn băn khoăn trong phản tư",url:"phu-luc/sach-lat-9-12/index.html"}];
+function plOpen(n){return !!(U.xem||U.mo["all"]||U.mo["pl"+n])}
+function nhapMaPL(n,v){if(v===maPhuLuc(U.g,n)||v===maMoKhoi(U.g)){U.mo["pl"+n]=1;save();return true}return false}
+function moPhuLuc(n){
+  const p=PHU_LUC.find(x=>x.n===n);if(!p)return;
+  const d=document.createElement("div");d.id="plxem";
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:#1c1f3d;display:flex;flex-direction:column";
+  d.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#272b52;color:#fff"><b style="flex:1;font-size:15px;line-height:1.3">Phụ lục ${p.n}. ${esc(p.ten)}</b><button class="btn ghost" id="plclose" style="margin:0;width:auto;min-height:40px;padding:0 14px">✕ Đóng</button></div><iframe src="${p.url}" title="${esc(p.ten)}" style="flex:1;border:0;width:100%;background:#1c1f3d" allow="fullscreen"></iframe>`;
+  document.body.appendChild(d);document.documentElement.style.overflow="hidden";
+  const dong=()=>{d.remove();document.documentElement.style.overflow="";removeEventListener("keydown",esk)};
+  const esk=e=>{if(e.key==="Escape")dong()};
+  addEventListener("keydown",esk);$("#plclose").onclick=dong;$("#plclose").focus();
+}
 function checkGV(pin){return hex8(h32(BIMAT+"|gv|"+pin))+hex8(h32(pin+"|gv|"+BIMAT))===GVHASH}
 
 /* ══════════ CẤU TRÚC KHỐI ══════════ */
@@ -673,6 +688,10 @@ function viewMap(){
     }
     h+=`</div>`;
   });
+  h+=`<div class="card chang" style="--cc:#ff6b35"><div class="hd"><div class="num">📚</div><div style="flex:1"><div class="small muted">Sau chặng ${cs.length}</div><h3>Phụ lục</h3></div></div><div class="path">`;
+  PHU_LUC.forEach(p=>{const o=plOpen(p.n);
+    h+=`<button class="node ${o?"":"locked"}" ${o?`data-pl="${p.n}"`:`data-pllock="${p.n}"`} style="--cc:#ff6b35"><span class="dot">${o?"📖":"🔒"}</span><span class="t">Phụ lục ${p.n}. ${esc(p.ten)}<br><span class="small muted">${o?esc(p.mota):"Chạm để nhập mã cô gửi"}</span></span></button>`});
+  h+=`</div></div>`;
   return h+theCaiDat();
 }
 function bindMain(){
@@ -684,6 +703,9 @@ function bindMain(){
     const so=+b.dataset.so,v=(prompt(`Nhập mã cô gửi để mở Bài ${so}`)||"").trim().toUpperCase();if(!v)return;
     if(v===maMoBai(U.g,so)||v===maCong(so)){U.mo["b"+so]=1;cg(so).moC=1;save();render();toast(`🔓 Đã mở Bài ${so}`)}else toast("Mã chưa đúng. Em kiểm tra lại tin nhắn của cô nhé.")});
   document.querySelectorAll("[data-boss]").forEach(b=>b.onclick=()=>startBoss(+b.dataset.boss));
+  document.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>moPhuLuc(+b.dataset.pl));
+  document.querySelectorAll("[data-pllock]").forEach(b=>b.onclick=()=>{const n=+b.dataset.pllock,v=(prompt(`Nhập mã cô gửi để mở Phụ lục ${n}`)||"").trim().toUpperCase();if(!v)return;
+    if(nhapMaPL(n,v)){render();toast(`🔓 Đã mở Phụ lục ${n}`)}else toast("Mã chưa đúng. Em kiểm tra lại tin nhắn của cô nhé.")});
   if(TAB==="de")bindDe();
   if(TAB==="toi")bindToi();
   if(TAB==="thanh")bindThanh();
@@ -1098,6 +1120,7 @@ function bindToi(){
     const v=$("#mamo").value.trim().toUpperCase();const g=U.g;let ok=null;
     if(v&&v===maMoKhoi(g)){U.mo.all=1;ok="toàn bộ các chặng Tin "+g}
     chuongs(g).forEach((c,i)=>{if(v===maMoChuong(g,c.cd)){U.mo["cd"+c.cd]=1;ok="Chặng "+(i+1)+": "+c.ten}c.bai.forEach(b=>{if(v===maMoBai(g,b.so)||v===maCong(b.so)){U.mo["b"+b.so]=1;cg(b.so).moC=1;ok="Bài "+b.so+". "+b.ten}})});
+    PHU_LUC.forEach(p=>{if(v&&v===maPhuLuc(g,p.n)){U.mo["pl"+p.n]=1;ok="Phụ lục "+p.n+". "+p.ten}});
     $("#momsg").innerHTML=ok?`<div class="okmsg">Đã mở khoá ${esc(ok)} 🔓</div>`:`<div class="err">Mã chưa đúng hoặc không dành cho khối của em.</div>`;
     if(ok){save();$("#mamo").value=""}
   };
@@ -1171,6 +1194,7 @@ function moTable(){
     h+=`<div class="card"><h3 style="margin:0 0 6px">Tin ${g}</h3><table><tr><th>Bài</th><th>Mã mở bài (mở cả Cổng)</th></tr>`;
     chuongs(g).forEach((c,i)=>{h+=`<tr><td colspan="2"><b>Chặng ${i+1}. ${esc(c.ten)}</b></td></tr>`;
       c.bai.forEach(b=>{h+=`<tr><td style="padding-left:14px">Bài ${b.so}. ${esc(b.ten)}</td><td><span class="pill">${maMoBai(g,b.so)}</span></td></tr>`})});
+    h+=`<tr><td colspan="2"><b>Phụ lục</b> (sau chặng 7)</td></tr>`+PHU_LUC.map(p=>`<tr><td style="padding-left:14px">Phụ lục ${p.n}. ${esc(p.ten)}</td><td><span class="pill">${maPhuLuc(g,p.n)}</span></td></tr>`).join("");
     h+=`</table><details style="margin-top:10px"><summary class="small">Mã dự phòng (ít dùng): mở nhiều bài một lúc</summary><div class="small muted" style="margin:6px 0">Chỉ dùng khi cần mở cả chặng hoặc cả khối, VD học sinh chuyển lớp, ôn thi. Mở bằng mã này thì Cổng các bài cũng mở theo.</div><table><tr><th>Mở</th><th>Mã</th></tr><tr><td><b>Tất cả</b> các chặng</td><td><span class="pill">${maMoKhoi(g)}</span></td></tr>`;
     chuongs(g).forEach((c,i)=>{h+=`<tr><td>Chặng ${i+1}. ${esc(c.ten)}</td><td><span class="pill">${maMoChuong(g,c.cd)}</span></td></tr>`});
     h+=`</table></details></div>`});
