@@ -342,6 +342,7 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:40vh;backg
 .qb.qua{border-color:#16a34a;background:#dcfce7}.qb.qua .stt{background:#16a34a}
 .qb.dang{border-color:#f59e0b;background:#fef3c7}.qb.dang .stt{background:#d97706}
 .qb.chua{border-color:#94a3b8;background:#e2e8f0}
+.qb.tem{border-color:#2563eb;background:#dbeafe}.qb.tem .stt{background:#2563eb}
 @media print{.thanhxem,.nutdau{display:none}}
 #tenNoi{position:fixed;z-index:99;background:#111033;color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:90vw;pointer-events:none}
 [data-ma]{cursor:help}
@@ -489,7 +490,7 @@ function goiGui(){
   return d;
 }
 function guiNgay(){
-  guiTDCho();guiSKCho();
+  guiTDCho();guiSKCho();guiBu();
   if(U&&U.choKP){khoiPhuc();return Promise.resolve(false)}
   if(!U||U.xem||!coSheet()||!U.canGui)return Promise.resolve(false);
   if(navigator.onLine===false){baoGui("loi");return Promise.resolve(false)}
@@ -1445,9 +1446,11 @@ const LOP_CO={"11A3": 45, "11A4": 54};
 let TD_LOP="",TD_DS=null,TD_LOC="",TD_LUC="",TD_BAI=0,TD_NHOMHT=[];
 const TD_NHOM=[["vao","👤 Đã đăng nhập",r=>!!r],["chua","🚫 Chưa đăng nhập",r=>!r],["lam","✏️ Đã làm bài",r=>!!r&&(+r.bai2>0||+r.tong>0)],["tem","🛂 Có tem hộ chiếu",r=>!!r&&+r.tem>0],["pt","🪞 Đã phản tư",r=>!!r&&+r.ptN>0],["db","🌸 Xong gói đặc biệt",r=>!!r&&+r.dbX>0],["san","⚔️ Đã lên sàn",r=>!!r&&+r.san>0],["nhan","🤝 Đã nhận lời",r=>!!r&&+r.nhan>0]];
 function coRoi(r){return TD_BAI?+(r&&r.roiB)||0:+(r&&r.roiN)||0}
-function quaCong(r){return !!r&&(TD_BAI?+r.caoB>=NGUONG:+r.congDat>0)}
+function congBai(r){return r&&r.cg?r.cg[TD_BAI]||null:null}   // [cao nhất, có tem, có phản tư] lấy từ Tiến độ (đầy đủ)
+function quaCong(r){if(!r)return false;if(!TD_BAI)return +r.congDat>0;const x=congBai(r);return Math.max(+r.caoB||0,x?+x[0]||0:0)>=NGUONG}
+function coTemBai(r){const x=congBai(r);return !!(x&&x[1])}
 function theQB(i,r){
-  const ma=maLop(TD_LOP,i),cl=!r?"chua":quaCong(r)?"qua":"dang",roi=coRoi(r);
+  const ma=maLop(TD_LOP,i),cl=!r?"chua":TD_BAI&&coTemBai(r)?"tem":quaCong(r)?"qua":"dang",roi=coRoi(r);
   return `<div class="qb ${cl}" data-ma="${esc(ma)}"><span class="stt">${i}</span><span class="la" style="${/[♥♦]/.test(quanBai(ma))?"color:#b91c1c":"color:#111827"}">${quanBai(ma)}</span>${roi?`<span class="roi">👀${roi}${!TD_BAI&&+r.roiG?"·"+tgNgan(+r.roiG):""}</span>`:""}</div>`;
 }
 function viewTheoDoi(){
@@ -1471,7 +1474,7 @@ function viewTheoDoi(){
    <div class="luoiqb">${n[2].map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div>
    ${n[2].length&&!GVQL?`<div class="row noprint" style="margin-top:8px"><button class="btn ghost" data-chepn="${n[0]}" style="margin:0;padding:10px;font-size:15px">📋 Chép tin nhắc gửi nhóm lớp</button>${n[0]!=="chua"?`<button class="btn" data-nhac="${n[0]}" style="margin:0;padding:10px;font-size:15px">📣 Nhắc trong app</button>`:""}</div>`:""}</div>`).join("");
   TD_NHOMHT=nhom;
-  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. Xanh: đã vượt Cổng · Vàng: đã vào, chưa vượt · Xám: chưa đăng nhập.</div></div>`;
+  h+=`<div class="sec-t">Cả lớp theo quân bài</div><div class="card"><div class="luoiqb">${rows.map(([i,r])=>theQB(i,r)).join("")}</div><div class="small muted" style="margin-top:8px">Số trên đầu là số thứ tự. ${TD_BAI?"Xanh dương: đã có tem bài này (qua Cổng + phản tư) · ":""}Xanh: đã vượt Cổng${TD_BAI?", chưa phản tư":""} · Vàng: đã vào, chưa vượt · Xám: chưa đăng nhập.</div></div>`;
   h+=`<div class="grid2">${TD_NHOM.map(n=>{const a=rows.filter(([_,r])=>n[2](r));return `<button class="tile" data-loc="${n[0]}" style="border:2px solid ${TD_LOC===n[0]?"var(--brand)":"transparent"}"><div class="v">${a.length}<span class="small muted">/${si}</span></div><div class="l">${n[1]}</div></button>`}).join("")}</div>`;
   const loc=TD_LOC?TD_NHOM.find(n=>n[0]===TD_LOC):null;
   if(loc)h+=`<div class="card"><b>${loc[1]} · lớp ${esc(TD_LOP)}</b><div class="luoiqb" style="margin-top:8px">${rows.filter(([_,r])=>loc[2](r)).map(([i,r])=>theQB(i,r)).join("")||'<span class="small muted">Không có em nào.</span>'}</div></div>`;
@@ -1522,12 +1525,41 @@ function guiSK(kieu,so,v){
   d.ck=(h32(BIMAT+"|sk|"+[d.ma,kieu,so,d.t].join("|"))%1679616).toString(36);
   (U.skCho=U.skCho||[]).push(d);ghiMay();guiSKCho();
 }
+// chỉ xoá khỏi máy khi Sheet trả lời đã nhận ("ok"; "trung" = đã có từ trước; "sai…" = không bao giờ nhận được).
+// Sheet bận, mất mạng, đóng app giữa chừng → giữ lại, tự gửi lại sau (giãn dần 15 giây → 10 phút, lệch ngẫu nhiên để cả lớp không gửi cùng lúc)
 function guiSKCho(){
   if(!U||!coSheet()||!(U.skCho||[]).length||navigator.onLine===false)return;
-  const nguoi=U;
-  nguoi.skCho.slice().forEach(d=>{if(d.dang)return;d.dang=1;fetch(SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)})
-    .then(()=>{nguoi.skCho=(nguoi.skCho||[]).filter(x=>x.t!==d.t);ghiMay()},()=>{d.dang=0})});
+  const nguoi=U,bay=Date.now();
+  nguoi.skCho.slice().forEach(d=>{
+    if(d.dang&&bay-d.dang<60000)return;if(d.sau&&bay<d.sau)return;d.dang=bay;
+    const goi=Object.assign({},d);delete goi.dang;delete goi.sau;delete goi.lan;
+    fetch(SHEET,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(goi)})
+      .then(r=>r.text()).then(t=>{t=String(t||"").trim();
+        if(/^(ok|trung|sai)/.test(t)){nguoi.skCho=(nguoi.skCho||[]).filter(x=>x.t!==d.t);if(d.loai==="bu")buXong(nguoi,d,/^(ok|trung)/.test(t))}
+        else hoanSK(d);
+        ghiMay()})
+      .catch(()=>{hoanSK(d);ghiMay()});
+  });
 }
+function hoanSK(d){d.dang=0;d.lan=(d.lan||0)+1;d.sau=Date.now()+Math.min(600000,15000*Math.pow(2,d.lan-1))+Math.floor(Math.random()*8000)}
+setInterval(()=>{if(U&&!document.hidden)guiSKCho()},30000+Math.floor(Math.random()*10000));
+window.addEventListener("online",()=>guiSKCho());
+// gửi bù: kết quả Cổng và phản tư từng bài đang lưu trên máy em (bản cũ có thể đã làm rơi khi cả lớp nộp cùng lúc).
+// Mỗi bài gửi 1 lần cho tới khi Sheet nhận; Sheet tự bỏ qua lượt Cổng, phản tư đã có.
+function guiBu(){
+  if(!U||U.xem||!coSheet()||U.choKP)return;
+  const C=U.cong||{},dangCho={};(U.skCho||[]).forEach(d=>{if(d.loai==="bu")dangCho[d.so]=1});
+  let co=0;
+  Object.keys(C).forEach(so=>{const c=C[so];if(c.buXong||dangCho[+so]||!(c.luot>0||c.pt)||(c.buSai&&Date.now()-c.buSai<864e5))return;
+    const b=baiOf(U.g,+so)||{},p=c.pt||{},ra=p.ra||null;
+    const d={loai:"bu",ma:U.code,so:+so,t:Date.now()+co*1000+Math.floor(Math.random()*999),ten:b.ten||"",luot:c.luot||0,cao:c.cao||0,dau:c.dau==null?"":c.dau,lich:Array.isArray(c.lich)?c.lich:[],
+      pt:c.pt?[p.tt||0,p.hoc||"",p.bk||"",p.dung||"",p.hoi||"",ra?ra.q||"":"",ra?ra.d||"":"",ra&&Array.isArray(ra.s)?ra.s.join(" | "):""]:null};
+    d.ck=(h32(BIMAT+"|bu|"+[d.ma,d.so,d.t].join("|"))%1679616).toString(36);
+    (U.skCho=U.skCho||[]).push(d);co++;
+  });
+  if(co){ghiMay();guiSKCho()}
+}
+function buXong(nguoi,d,nhan){const c=(nguoi.cong||{})[d.so];if(!c)return;if(nhan)c.buXong=1;else c.buSai=Date.now()}   // Sheet chưa có bản Apps Script mới: 1 ngày sau mới thử lại
 
 /* ── tab Cổng trong bài */
 function tabCong(b){
@@ -3065,6 +3097,7 @@ if(vaoGV)VIEW="gv";
 if(U&&!U.xem&&canXacNhan())VIEW={t:"xn"};   // máy còn nhớ tài khoản: thẻ mới hoặc quá 30 phút thì hỏi lại "Đúng là em không?"
 render();
 if(U&&U.canGui){baoGui("cho");setTimeout(guiNgay,1500)}
+setTimeout(()=>{guiSKCho();guiBu()},4000+Math.floor(Math.random()*20000));   // gửi lại kết quả còn chờ + gửi bù (lệch ngẫu nhiên để cả lớp không dồn cùng lúc)
 // lấy sổ điểm nền (để hiện phiếu khảo sát, vinh danh mới) — tối đa 1 lần/giờ; quay lại app sau khi làm phiếu thì kiểm lại
 function soNen(ep){if(!U||U.xem||!coSheet()||navigator.onLine===false)return;if(!ep&&U.so&&Date.now()-U.so.t<3600e3)return;taiSo().then(()=>{if(!VIEW)render()}).catch(()=>{})}
 setTimeout(()=>soNen(),2500);
