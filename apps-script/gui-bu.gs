@@ -105,3 +105,13 @@ function congTuTienDo_(o) {
   try { const C = (JSON.parse(String(o || "") || "{}").cong) || {}; Object.keys(C).forEach(function (k) { const c = C[k]; cg[k] = [+c.cao || 0, c.tem ? 1 : 0, c.pt ? 1 : 0]; }); } catch (e) {}
   return cg;
 }
+
+// ── 14/12/2026 (Phiên bản 18): siết chặn điểm giảm ──
+// Trong doPost, chỗ "chống mất điểm", thay điều kiện chặn bằng chanDiemGiam_(cu, d, diemCu, diemMoi):
+// điểm mới thấp hơn chỉ được ghi khi phần giảm khớp với điểm bị trừ (cô trừ, trễ Gói đặc biệt, trừ Thực hành), lệch tối đa 20 ⭐.
+function chanDiemGiam_(cu, d, diemCu, diemMoi) {
+  const tru = function (s) { try { const x = (JSON.parse(String(s || "")).xp) || {}; return (+x.tru || 0) + (+x.dbTru || 0) + (+x.thTru || 0); } catch (e) { return null; } };
+  const a = tru(cu[10]), b = tru(d.u);
+  if (a === null || b === null) return diemMoi < diemCu / 2 && diemCu - diemMoi > 40;   // không đọc được dữ liệu app: giữ luật cũ
+  return diemCu - diemMoi > Math.max(0, a - b) + 20;
+}
