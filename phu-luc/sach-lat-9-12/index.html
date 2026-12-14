@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sách lật truyện tranh Tin 11</title>
+<meta name="claude:search" content="Sách lật (flipbook) gồm 8 truyện tranh khởi động cho Tin học 11, Bài 9 đến Bài 12. Người đọc lật từng trang bằng nút, phím mũi tên hoặc vuốt trên điện thoại, có mục lục để nhảy tới từng truyện. Trang truyện tranh màu tươi với các nhân vật học sinh và một robot trợ lí.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1c1f3d;--bar:#272b52;--ink:#fff;--acc:#ff6b35;--soft:#c9cdf5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar);flex:none}
+h1{margin:0;font:800 clamp(18px,3.2vw,28px)/1.05 'Baloo 2',Nunito,sans-serif;flex:1}
+h1 span{color:var(--acc)}
+button{font:800 16px Nunito,sans-serif;color:#1d1d2b;background:#ffd84d;border:3px solid #1d1d2b;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;box-shadow:0 4px 0 #1d1d2b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1d2b}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#toc-btn{background:#fff}
+main{flex:1;display:grid;place-items:center;padding:12px;position:relative}
+#stage{position:relative;width:min(100%,calc((100vh - 190px)*16/9));aspect-ratio:16/9;perspective:2600px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);-webkit-user-drag:none}
+#leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;display:none;z-index:3}
+#leaf img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#leaf .back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,#e9e4d8,#fffdf6);transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#shade{position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 60%);opacity:0;z-index:2}
+.tap{position:absolute;top:0;bottom:0;width:22%;z-index:4;cursor:pointer}
+.tap.l{left:0}.tap.r{right:0}
+footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px 14px;flex:none}
+#count{font:900 17px Nunito;min-width:9em;text-align:center;color:var(--soft)}
+#count b{color:#fff}
+#quiz{display:none;margin:0 12px;background:#7048e8;color:#fff;border:3px solid #1d1d2b;border-radius:16px;padding:8px 14px;font:800 15px/1.35 Nunito;flex:none}
+body.m #stage{width:min(100%,calc((100vh - 200px)*600/849))}
+body.m main{padding:8px}
+body.m #count{min-width:0;flex:1;font-size:15px}
+@media(max-width:420px){h1{font-size:18px}}
+#toc{position:fixed;inset:0;background:rgba(10,12,30,.7);display:none;place-items:center;z-index:10;padding:16px}
+#toc.open{display:grid}
+#toc .box{background:#fff;color:#1d1d2b;border:4px solid #1d1d2b;border-radius:20px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 8px 0 #1d1d2b}
+#toc h2{margin:0 0 10px;font:800 26px 'Baloo 2',Nunito}
+#toc ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#toc li button{width:100%;text-align:left;background:#f1f3ff;box-shadow:0 3px 0 #1d1d2b;display:flex;gap:10px;align-items:center;padding:8px 12px;min-height:52px}
+#toc li button i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 18px 'Baloo 2'}
+#toc li button small{display:block;font:700 13px Nunito;color:#555}
+#toc .close{margin-top:12px;width:100%;background:#ffd84d}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:800 18px Nunito;color:var(--soft);z-index:6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#leaf{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Truyện tranh khởi động <span>Tin 11</span></h1>
+  <button id="toc-btn" aria-haspopup="dialog">☰ Mục lục</button>
+</header>
+<main>
+  <div id="stage" aria-live="polite">
+    <img id="under" alt="">
+    <img id="cur" alt="">
+    <div id="shade"></div>
+    <div id="leaf"><img id="leafimg" alt=""><div class="back"></div></div>
+    <div class="tap l" id="tapl" aria-hidden="true"></div>
+    <div class="tap r" id="tapr" aria-hidden="true"></div>
+    <div id="load">Đang tải trang…</div>
+  </div>
+  
+</main>
+<div id="quiz"></div>
+<footer>
+  <button id="prev" aria-label="Trang trước">◀ Trước</button>
+  <div id="count"></div>
+  <button id="next" aria-label="Trang sau">Sau ▶</button>
+</footer>
+<div id="toc" role="dialog" aria-modal="true" aria-label="Mục lục">
+  <div class="box">
+    <h2>Mục lục</h2>
+    <ol id="toclist"></ol>
+    <button class="close" id="toc-close">Đóng</button>
+  </div>
+</div>
+<script>
+{
+const NP=18;
+const QZ={2:'Trang thật là kimmaibank.com.vn. Link nào an toàn: (A) kimmaibank.com.vn.xacthuc.top (B) kimmaibank.com.vn/login ?',4:'Vì sao “thấy mặt bạn trên cuộc gọi video” vẫn chưa đủ để tin đó là bạn mình?',6:'Lỡ đọc mã OTP cho người lạ, việc cần làm NGAY là gì?',8:'(a) Lọc học sinh có điểm từ 8 trở lên. (b) Tính tỉ lệ học sinh giỏi từng lớp để chọn lớp khen thưởng. Việc nào là truy xuất?',10:'Một bạn bị nhập điểm Toán là 12. Dữ liệu này vi phạm tính toàn vẹn hay tính nhất quán?',12:'Xóa bạn đã chuyển trường khỏi danh sách đoàn viên là định nghĩa hay cập nhật dữ liệu?',14:'Phòng thi 20 máy: đề và bài làm lưu trên một máy chủ, mỗi máy tải đề về làm rồi nộp lại. Đây là mô hình gì?',16:'Khi một trạm mất mạng, vì sao ngân hàng chọn “tạm không cho sửa” thay vì cứ cho giao dịch rồi đồng bộ sau?',17:'AI làm tốt việc gì, và việc gì con người không thể giao hết cho AI?'};
+const P=Array.from({length:NP},(_,i)=>({src:'p'+String(i).padStart(2,'0')+'.jpg',page:i}));
+const F=[{src:'p00.jpg',page:0,wide:1}];
+for(let p=1;p<NP;p++)for(let k=0;k<3;k++)F.push({src:'k'+String(p).padStart(2,'0')+k+'.jpg',page:p,q:k===2?QZ[p]:''});
+const toc=[
+ [0,'Bìa','Cùng Tũn, Mây và robot Bít'],
+ [1,'Đường link giống y hệt','Bài 9 · Nhận biết trang, link giả mạo'],
+ [3,'Bạn thân mượn tiền lúc nửa đêm','Bài 9 · Tài khoản giả, deepfake'],
+ [5,'Lỡ bấm rồi thì sao?','Bài 9 · 5 bước cứu hộ'],
+ [7,'Truy xuất hay khai thác?','Bài 10'],
+ [9,'Rạp phim CineTin: toàn vẹn hay nhất quán?','Bài 11'],
+ [11,'Xây tủ hay xếp đồ?','Bài 12 · Định nghĩa và cập nhật dữ liệu'],
+ [13,'Một kho hay nhiều kho?','Bài 12 · Máy chủ tệp và CSDL phân tán'],
+ [15,'Cửa hàng mất mạng 30 phút','Bài 12 · Mở rộng, ngoài SGK'],
+ [17,'Góc hỏi nhanh: AI hay con người?','Bài 12 · Câu hỏi của học sinh']];
+const $=id=>document.getElementById(id);
+const cur=$('cur'),under=$('under'),leaf=$('leaf'),leafimg=$('leafimg'),shade=$('shade'),st=$('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mq=matchMedia('(orientation: portrait) and (max-width: 700px)');
+let L=mq.matches?F:P,i=0,busy=false;
+function storyOf(p){let t=toc[0];for(const x of toc)if(x[0]<=p)t=x;return t}
+function firstOf(p){return L.findIndex(x=>x.page===p)}
+function layout(){
+  const it=L[i],m=L===F;
+  document.body.classList.toggle('m',m);
+  st.style.aspectRatio=(m&&!it.wide)?'600/849':'16/9';
+}
+function show(){
+  const it=L[i];layout();
+  cur.src=it.src;cur.alt='Trang '+(it.page+1)+': '+storyOf(it.page)[1];
+  const t=storyOf(it.page);
+  const pos=L===F&&!it.wide?' · khung '+(F.filter(x=>x.page===it.page).indexOf(it)+1)+'/3':'';
+  $('count').innerHTML='<b>'+(i+1)+'</b> / '+L.length+'<br><span style="font-size:13px">'+(it.page?t[1]:'Bìa')+pos+'</span>';
+  $('quiz').textContent=it.q?'❓ Câu hỏi nhanh: '+it.q:'';
+  $('quiz').style.display=it.q?'block':'none';
+  $('prev').disabled=i===0;$('next').disabled=i===L.length-1;
+  try{localStorage.setItem('flipTin11',it.page)}catch(e){}
+  if(location.hash!=='#trang-'+(it.page+1))history.replaceState(null,'','#trang-'+(it.page+1));
+}
+function go(to){
+  if(busy||to<0||to>=L.length||to===i)return;
+  const fwd=to>i;
+  if(reduce||L[to].wide!==L[i].wide){i=to;show();return}
+  busy=true;
+  under.src=L[fwd?to:i].src;leafimg.src=L[fwd?i:to].src;cur.style.visibility='hidden';
+  leaf.style.display='block';
+  const k=[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}];
+  const a=leaf.animate(fwd?k:k.slice().reverse(),{duration:600,easing:'cubic-bezier(.45,.05,.3,1)'});
+  shade.animate([{opacity:fwd?0:.9},{opacity:.9,offset:.5},{opacity:fwd?.9:0}],{duration:600});
+  a.onfinish=()=>{i=to;show();cur.style.visibility='';leaf.style.display='none';busy=false};
+}
+function goPage(p){const k=firstOf(p);if(Math.abs(k-i)>1){i=k;show()}else go(k)}
+mq.addEventListener('change',()=>{const p=L[i].page;L=mq.matches?F:P;i=firstOf(p);show()});
+let sx=null,sy=0,sw=0;
+$('next').onclick=()=>go(i+1);$('prev').onclick=()=>go(i-1);
+$('tapr').onclick=()=>{if(Date.now()-sw>400)go(i+1)};$('tapl').onclick=()=>{if(Date.now()-sw>400)go(i-1)};
+addEventListener('keydown',e=>{
+  if($('toc').classList.contains('open')){if(e.key==='Escape')closeToc();return}
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+});
+st.addEventListener('pointerdown',e=>{if(e.isPrimary){sx=e.clientX;sy=e.clientY}});
+st.addEventListener('pointerup',e=>{
+  if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){sw=Date.now();go(dx<0?i+1:i-1)}
+});
+st.addEventListener('pointercancel',()=>{sx=null});
+$('toclist').innerHTML=toc.map((t,k)=>'<li><button data-p="'+t[0]+'"><i>'+(k===0?'★':k===9?'?':k)+'</i><span>'+t[1]+'<small>'+t[2]+' · trang '+(t[0]+1)+'</small></span></button></li>').join('');
+function closeToc(){$('toc').classList.remove('open');$('toc-btn').focus()}
+$('toc-btn').onclick=()=>{$('toc').classList.add('open');$('toclist').querySelector('button').focus()};
+$('toc-close').onclick=closeToc;
+$('toc').onclick=e=>{if(e.target.id==='toc')closeToc()};
+$('toclist').onclick=e=>{const b=e.target.closest('button');if(!b)return;closeToc();goPage(+b.dataset.p)};
+function fromHash(){const m=/^#trang-(\d+)$/.exec(location.hash);return m?Math.min(NP-1,Math.max(0,m[1]-1)):null}
+let start=fromHash();
+if(start===null){start=0;try{const s=+localStorage.getItem('flipTin11');if(s>0&&s<NP)start=s}catch(e){}}
+i=firstOf(start);
+const all=[...new Set(L.map(x=>x.src))];let loaded=0;
+all.forEach(src=>{const im=new Image();im.onload=im.onerror=()=>{loaded++;const el=$('load');if(el){el.textContent=loaded<all.length?'Đang tải '+loaded+'/'+all.length+' trang…':'';if(loaded===all.length)el.remove()}};im.src=src});
+cur.onload=()=>{const el=$('load');if(el)el.style.opacity=0};
+show();
+addEventListener('hashchange',()=>{const p=fromHash();if(p!==null&&p!==L[i].page){i=firstOf(p);show()}});
+}
+</script>
+</body>
+</html>
