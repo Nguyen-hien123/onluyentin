@@ -115,3 +115,9 @@ function chanDiemGiam_(cu, d, diemCu, diemMoi) {
   if (a === null || b === null) return diemMoi < diemCu / 2 && diemCu - diemMoi > 40;   // không đọc được dữ liệu app: giữ luật cũ
   return diemCu - diemMoi > Math.max(0, a - b) + 20;
 }
+
+// ── 14/12/2026 (chờ triển khai): docBuoi trả thêm "ngoai" = {mã HS: [cao, tem, pt]} của bài đó theo Tiến độ ──
+// Trong docBuoi, vòng Tiến độ:
+//   const ngoai = {};
+//   bang(ss.getSheetByName("Tiến độ")).forEach(function (r) { const m = chuanMa(r[0]); if (lopCua(m) !== lop) return; if (trong(mocTB(r[9]))) o(m).vao = 1; const x = congTuTienDo_(r[10])[bai]; if (x) ngoai[m] = [+x[0] || 0, x[1] ? 1 : 0, x[2] ? 1 : 0]; });
+// và thêm ngoai: ngoai vào kết quả trả về.
